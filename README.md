@@ -40,7 +40,7 @@ e combinarem **rolês** (encontros presenciais ou online).
 ### Banco de dados (8 tabelas)
 | Tabela | Para quê |
 |---|---|
-| `usuarios` | conta, foto, bio, cidade e localização aproximada |
+| `usuarios` | conta, foto, bio, cidade, localização aproximada e redes sociais (Instagram, TikTok, X, Discord — o contato entre os fãs, já que não há chat) |
 | `contatos` | mensagens do Fale conosco |
 | `categorias` | Música, Jogos, Livros… |
 | `interesses` | temas (K-pop) e itens (BTS); 1..n com categorias; o tema é o "pai" dos itens (`pai_id`) |

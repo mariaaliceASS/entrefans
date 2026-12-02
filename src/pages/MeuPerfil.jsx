@@ -5,6 +5,7 @@ import { useAuth } from '../AuthContext'
 import FotoUpload from '../components/FotoUpload'
 import Localizacao from '../components/Localizacao'
 import EscolherInteresses from '../components/EscolherInteresses'
+import { RedesEditor } from '../components/RedesSociais'
 
 // Primeiro acesso: etapa 1 (interesses) e etapa 2 (dados). Depois: página única.
 export default function MeuPerfil() {
@@ -39,6 +40,10 @@ export default function MeuPerfil() {
         nome: p.nome,
         username: p.username,
         bio: p.bio,
+        instagram: p.instagram,
+        tiktok: p.tiktok,
+        x: p.x,
+        discord: p.discord,
         interesses,
         finalizar,
       })
@@ -175,6 +180,13 @@ export default function MeuPerfil() {
           ✨ Sugerir bio com IA
         </button>
         {ia && <p className="text-xs text-suave">{ia}</p>}
+      </section>
+      <section className="card space-y-3">
+        <h2>Redes sociais</h2>
+        <p className="text-xs text-suave">
+          É por aqui que outros fãs falam com você. Digite o @ ou cole o link do perfil.
+        </p>
+        <RedesEditor perfil={p} aoMudar={setP} />
       </section>
 
       {etapa === 'completo' &&

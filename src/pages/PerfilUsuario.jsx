@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '../api'
 import { Avatar, BotaoSeguir, CardRole } from '../components/Cards'
+import { RedesLista } from '../components/RedesSociais'
 
 // Get one: /api/detalhe/usuario/{id}
 export default function PerfilUsuario() {
@@ -39,6 +40,11 @@ export default function PerfilUsuario() {
       <section className="card">
         <h2>Sobre</h2>
         <p className="text-sm">{u.bio || 'Sem biografia.'}</p>
+      </section>
+      <section className="card">
+        <h2>Redes sociais</h2>
+        <RedesLista usuario={u} />
+        <p className="mt-2 text-xs text-suave">Use as redes para combinar com {u.nome.split(' ')[0]}.</p>
       </section>
       <section className="card">
         <h2>Interesses</h2>

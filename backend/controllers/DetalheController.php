@@ -35,7 +35,8 @@ class DetalheController {
     $u = UsuarioController::listar($me, 'AND u.id = ?', [$id])[0] ?? null;
     if (!$u) return null;
 
-    $u['bio'] = q('SELECT bio FROM usuarios WHERE id = ?', [$id])->fetchColumn();
+    // bio e redes sociais (contato entre os fãs; só quem está logado vê)
+    $u += q('SELECT bio, instagram, tiktok, x, discord FROM usuarios WHERE id = ?', [$id])->fetch();
     $u['interesses'] = InteresseController::doUsuario($id);
     $u['seguidores'] = q('SELECT COUNT(*) FROM seguidores WHERE seguido_id = ?', [$id])->fetchColumn();
     $u['segue_voce'] = (bool)q('SELECT 1 FROM seguidores WHERE seguidor_id = ? AND seguido_id = ?', [$id, $me])->fetch();
