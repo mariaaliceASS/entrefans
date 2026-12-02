@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /backend/
-Sitemap: https://entrefans.pagina-oficial.com/sitemap.xml
+Sitemap: https://entrefanspagina-1.websiteseguro.com/sitemap.xml

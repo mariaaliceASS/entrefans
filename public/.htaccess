@@ -1,5 +1,9 @@
-# Hospedagem (Apache): front-end (pasta dist) na raiz e a pasta backend ao lado dele.
 RewriteEngine On
+
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://entrefanspagina-1.websiteseguro.com/$1 [R=301,L]
+
 # /api/... -> API em PHP
 RewriteRule ^api(/.*)?$ backend/index.php [L,QSA]
 # /uploads/... -> fotos de perfil salvas pelo PHP
