@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Componentes reutilizados em todas as telas (visual Y2K: cantos retos, bordas roxas e sombras deslocadas) */
+/* Classes reutilizadas em todas as telas */
 body { @apply bg-fundo text-texto; }
 
 @layer components {
@@ -18,7 +18,7 @@ body { @apply bg-fundo text-texto; }
   .tag { @apply border-2 border-roxo-escuro bg-fundo px-2.5 py-1 text-xs font-semibold; }
   .tag-ativa { @apply tag border-roxo bg-roxo text-fundo; }
   .menu-item { @apply border-2 border-roxo bg-fundo px-3 py-1.5 font-mono text-xs font-bold uppercase text-roxo hover:bg-roxo/10; }
-  .menu-item.active { @apply bg-roxo text-fundo; } /* o NavLink do React Router põe a classe "active" no link da página atual */
+  .menu-item.active { @apply bg-roxo text-fundo; } /* NavLink marca a página atual com "active" */
   .erro { @apply text-sm text-erro; }
   .ok { @apply text-sm text-ciano; }
 }

@@ -16,7 +16,7 @@ import MeuPerfil from './pages/MeuPerfil'
 import Roles from './pages/Roles'
 import Agenda from './pages/Agenda'
 
-/** Rotas do React Router: cada endereço mostra uma tela, sem recarregar a página (SPA). */
+// Rotas do React Router (SPA)
 export default function App() {
   return (
     <Routes>

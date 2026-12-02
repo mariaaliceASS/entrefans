@@ -3,17 +3,17 @@ import { api, emailValido } from '../api'
 import { useAuth } from '../AuthContext'
 import Seo from '../components/Seo'
 
-/** Fale conosco: valida no front; o PHP valida de novo, grava na tabela "contatos" e envia o e-mail. */
 export default function Contato() {
   const { user } = useAuth()
   const [f, setF] = useState({ nome: user?.nome ?? '', email: user?.email ?? '', assunto: '', mensagem: '' })
   const [erro, setErro] = useState('')
   const [ok, setOk] = useState('')
-  const mudar = (e) => setF({ ...f, [e.target.name]: e.target.value })
+  const mudar = e => setF({ ...f, [e.target.name]: e.target.value })
 
-  const enviar = async (e) => {
+  const enviar = async e => {
     e.preventDefault()
-    setErro(''); setOk('')
+    setErro('')
+    setOk('')
     if (f.nome.trim().length < 2) return setErro('Informe seu nome.')
     if (!emailValido(f.email)) return setErro('E-mail inválido.')
     if (!f.assunto) return setErro('Escolha um assunto.')
@@ -21,19 +21,53 @@ export default function Contato() {
     try {
       setOk((await api.post('/contato', f)).mensagem)
       setF({ ...f, assunto: '', mensagem: '' })
-    } catch (er) { setErro(er.message) }
+    } catch (er) {
+      setErro(er.message)
+    }
   }
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Seo titulo="Fale conosco" descricao="Envie dúvidas, sugestões, denúncias ou pedidos sobre seus dados (LGPD) para a equipe do EntreFans." />
+      <Seo
+        titulo="Fale conosco"
+        descricao="Envie dúvidas, sugestões, denúncias ou pedidos sobre seus dados (LGPD) para a equipe do EntreFans."
+      />
       <h1 className="titulo">Fale conosco</h1>
       <form onSubmit={enviar} className="card space-y-4">
-        <div><label className="label" htmlFor="nome">Nome</label>
-          <input id="nome" name="nome" className="input" required minLength={2} maxLength={80} value={f.nome} onChange={mudar} /></div>
-        <div><label className="label" htmlFor="email">E-mail</label>
-          <input id="email" name="email" type="email" className="input" required maxLength={150} value={f.email} onChange={mudar} /></div>
-        <div><label className="label" htmlFor="assunto">Assunto</label>
+        <div>
+          <label className="label" htmlFor="nome">
+            Nome
+          </label>
+          <input
+            id="nome"
+            name="nome"
+            className="input"
+            required
+            minLength={2}
+            maxLength={80}
+            value={f.nome}
+            onChange={mudar}
+          />
+        </div>
+        <div>
+          <label className="label" htmlFor="email">
+            E-mail
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            className="input"
+            required
+            maxLength={150}
+            value={f.email}
+            onChange={mudar}
+          />
+        </div>
+        <div>
+          <label className="label" htmlFor="assunto">
+            Assunto
+          </label>
           <select id="assunto" name="assunto" className="input" required value={f.assunto} onChange={mudar}>
             <option value="">Escolha…</option>
             <option value="duvida">Dúvida</option>
@@ -41,9 +75,24 @@ export default function Contato() {
             <option value="problema">Problema técnico</option>
             <option value="denuncia">Denúncia</option>
             <option value="privacidade">Privacidade / LGPD</option>
-          </select></div>
-        <div><label className="label" htmlFor="mensagem">Mensagem</label>
-          <textarea id="mensagem" name="mensagem" rows={6} className="input" required minLength={10} maxLength={2000} value={f.mensagem} onChange={mudar} /></div>
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="mensagem">
+            Mensagem
+          </label>
+          <textarea
+            id="mensagem"
+            name="mensagem"
+            rows={6}
+            className="input"
+            required
+            minLength={10}
+            maxLength={2000}
+            value={f.mensagem}
+            onChange={mudar}
+          />
+        </div>
         {erro && <p className="erro">{erro}</p>}
         {ok && <p className="ok">{ok}</p>}
         <button className="btn-primario">Enviar mensagem</button>

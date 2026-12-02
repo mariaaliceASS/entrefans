@@ -3,16 +3,15 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { CardRole } from '../components/Cards'
 
-/**
- * Agenda = o "carrinho de compras" do EntreFans: os rolês que eu topei
- * (relação n..n usuários x rolês, tabela chamado_participantes). "Desistir" tira o rolê da agenda.
- */
+// Agenda = carrinho (n..n usuários x rolês)
 export default function Agenda() {
   const [lista, setLista] = useState(null)
   const carregar = () => api.get('/roles/agenda').then(setLista)
-  useEffect(() => { carregar() }, [])
+  useEffect(() => {
+    carregar()
+  }, [])
 
-  const desistir = async (id) => {
+  const desistir = async id => {
     if (!confirm('Desistir deste rolê?')) return
     await api.del(`/roles/${id}/topo`)
     carregar()
@@ -22,13 +21,25 @@ export default function Agenda() {
     <>
       <h1 className="titulo">Minha agenda</h1>
       <p className="text-sm text-suave">Os rolês que você topou. {lista && `${lista.length} na agenda.`}</p>
-      {!lista ? <p>Carregando…</p> : lista.length === 0 ? (
-        <p className="card">Sua agenda está vazia. Clique em “Eu topo!” em um <Link to="/roles" className="text-roxo underline">rolê</Link> para ele aparecer aqui.</p>
+      {!lista ? (
+        <p>Carregando…</p>
+      ) : lista.length === 0 ? (
+        <p className="card">
+          Sua agenda está vazia. Clique em “Eu topo!” em um{' '}
+          <Link to="/roles" className="text-roxo underline">
+            rolê
+          </Link>{' '}
+          para ele aparecer aqui.
+        </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {lista.map(r => (
             <CardRole key={r.id} r={r}>
-              {!r.encerrado && <button onClick={() => desistir(r.id)} className="btn-secundario">Desistir</button>}
+              {!r.encerrado && (
+                <button onClick={() => desistir(r.id)} className="btn-secundario">
+                  Desistir
+                </button>
+              )}
             </CardRole>
           ))}
         </div>

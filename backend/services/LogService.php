@@ -1,16 +1,9 @@
 <?php
-/**
- * Log em arquivo de TODAS as rotas (uma linha por requisição) e das ações importantes (login, cadastro, e-mail, IA...).
- * Arquivo: backend/logs/app-AAAA-MM-DD.log (um por dia). A pasta é bloqueada para acesso pela web (.htaccess).
- * Senhas e tokens nunca são gravados.
- *
- * Exemplo:
- * [2026-12-02 15:20:01] 127.0.0.1 usuario=3 ACAO login_ok {"login":"demo"}
- * [2026-12-02 15:20:01] 127.0.0.1 usuario=3 POST /auth/login -> AuthController::login | 200 | 41ms
- */
+// Log em arquivo: uma linha por requisição + ações importantes. Arquivo: backend/logs/app-AAAA-MM-DD.log
+// Ex.: [2026-12-02 15:20:01] 127.0.0.1 usuario=3 POST /auth/login -> AuthController::login | 200 | 41ms
 class LogService {
-  public static string $funcao = '-'; // Controller::método que atendeu a rota
-  public static string $erro = '';    // mensagem de erro devolvida (se houver)
+  public static string $funcao = '-';
+  public static string $erro = '';
   private static string $rota = '';
   private static float $inicio = 0;
 
@@ -20,18 +13,18 @@ class LogService {
     file_put_contents(dirname(__DIR__) . '/logs/app-' . date('Y-m-d') . '.log', $linha, FILE_APPEND | LOCK_EX);
   }
 
-  /** Chamado no início de cada requisição. A linha é escrita no final (register_shutdown_function), já com o status HTTP. */
+  // A linha da rota é escrita no fim da requisição, já com o status HTTP
   public static function iniciar(string $metodo, string $caminho): void {
     self::$inicio = microtime(true);
     self::$rota = "$metodo $caminho";
     register_shutdown_function(function () {
       $ms = round((microtime(true) - self::$inicio) * 1000);
-      $status = http_response_code();
-      self::escrever(self::$rota . ' -> ' . self::$funcao . " | $status | {$ms}ms" . (self::$erro ? ' | ' . self::$erro : ''));
+      $erro = self::$erro ? ' | ' . self::$erro : '';
+      self::escrever(self::$rota . ' -> ' . self::$funcao . ' | ' . http_response_code() . " | {$ms}ms$erro");
     });
   }
 
-  /** Ação de negócio (ex.: login_ok, cadastro, email_enviado). $dados não deve conter senha nem token. */
+  // Nunca passar senha ou token em $dados
   public static function acao(string $acao, array $dados = []): void {
     self::escrever("ACAO $acao" . ($dados ? ' ' . json_encode($dados, JSON_UNESCAPED_UNICODE) : ''));
   }
