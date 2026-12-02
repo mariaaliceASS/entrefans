@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext'
 import Seo from '../components/Seo'
 import { TituloVoltar } from '../components/BotaoVoltar'
 
+// Fale conosco: valida aqui, o PHP valida de novo, grava e manda e-mail
 export default function Contato() {
   const { user } = useAuth()
   const [f, setF] = useState({ nome: user?.nome ?? '', email: user?.email ?? '', assunto: '', mensagem: '' })

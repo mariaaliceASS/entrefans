@@ -11,11 +11,13 @@ class AuthController {
     return $u;
   }
 
+  // quem está logado (ou null)
   public static function me(): void {
     $id = usuarioOpcional();
     out($id ? self::dadosUsuario($id) : null);
   }
 
+  // Valida, grava(logado)
   public static function cadastro(): void {
     $d = body();
     $nome = str($d, 'nome', 80);
@@ -40,6 +42,7 @@ class AuthController {
     out(self::dadosUsuario($id), 201);
   }
 
+  // Login por e-mail ou @usuario
   public static function login(): void {
     $d = body();
     $login = strtolower(str($d, 'login'));
@@ -51,7 +54,7 @@ class AuthController {
       fail('Login ou senha incorretos.', 401);
     }
 
-    session_regenerate_id(true);
+    session_regenerate_id(true); // novo id de sessão a cada login
     $_SESSION['uid'] = (int)$u['id'];
     LogService::acao('login_ok', ['login' => $login]);
     out(self::dadosUsuario($u['id']));
@@ -63,7 +66,7 @@ class AuthController {
     out(['ok' => true]);
   }
 
-  // Passo 1: envia por e-mail um link com token (no banco fica só o hash, válido por 1 hora)
+  // envia por e-mail um link com token
   public static function esqueciSenha(): void {
     $email = strtolower(str(body(), 'email', 150));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Informe um e-mail válido.');
@@ -82,11 +85,10 @@ class AuthController {
         . '<p>Se não foi você, ignore este e-mail.</p>');
       LogService::acao('recuperacao_senha_pedida', ['usuario' => $u['id']]);
     }
-    // Mesma resposta sempre, para não revelar quais e-mails existem
     out(['mensagem' => 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.']);
   }
 
-  // Passo 2: confere o token e grava a nova senha (o token só vale uma vez)
+  // confere o token e grava a nova
   public static function redefinirSenha(): void {
     $d = body();
     $senha = (string)($d['senha'] ?? '');
@@ -102,6 +104,7 @@ class AuthController {
     out(['mensagem' => 'Senha alterada! Já pode entrar com a nova senha.']);
   }
 
+  // 8+ caracteres, letras e números, confirmação igual
   private static function validarSenha(string $senha, string $confirmar): void {
     if (strlen($senha) < 8) fail('A senha deve ter ao menos 8 caracteres.');
     if (!preg_match('/[A-Za-z]/', $senha) || !preg_match('/\d/', $senha)) fail('A senha precisa ter letras e números.');

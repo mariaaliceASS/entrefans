@@ -31,11 +31,13 @@ class PerfilController {
     return $p;
   }
 
+  // GET /perfil
   public static function ver(): void {
     out(self::dados(usuarioLogado()));
   }
 
-  // finalizar = concluindo o cadastro: localização obrigatória
+  // Salva dados, redes e interesses (apaga e regrava o n..n).
+  // finalizar = fim do cadastro: localização obrigatória
   public static function salvar(): void {
     $id = usuarioLogado();
     $d = body();
@@ -70,6 +72,7 @@ class PerfilController {
     out(self::dados($id));
   }
 
+  // Upload: confere tipo real e tamanho, salva com nome aleatório em uploads/
   public static function foto(): void {
     $id = usuarioLogado();
     $f = $_FILES['foto'] ?? null;
@@ -102,6 +105,7 @@ class PerfilController {
     out(self::dados($id));
   }
 
+  // Autocompletar de cidades
   public static function cidades(): void {
     usuarioLogado();
     $nome = str($_GET, 'q', 60);

@@ -59,6 +59,7 @@ class UsuarioController {
     out(array_slice(self::listar($me, $where, $params, $having), 0, 60));
   }
 
+  // Quem eu sigo e quem me segue
   public static function conexoes(): void {
     $me = usuarioLogado();
     out([
@@ -67,6 +68,7 @@ class UsuarioController {
     ]);
   }
 
+  // n..n seguidores (INSERT IGNORE: seguir 2x não duplica)
   public static function seguir(array $p): void {
     $me = usuarioLogado();
     $id = (int)$p[0];
@@ -78,6 +80,7 @@ class UsuarioController {
     out(['seguindo' => true]);
   }
 
+  // Apaga a linha de seguidores
   public static function deixarDeSeguir(array $p): void {
     $me = usuarioLogado();
     q('DELETE FROM seguidores WHERE seguidor_id = ? AND seguido_id = ?', [$me, (int)$p[0]]);

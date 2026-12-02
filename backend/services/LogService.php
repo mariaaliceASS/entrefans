@@ -2,8 +2,8 @@
 // Log em arquivo: uma linha por requisição + ações importantes. Arquivo: backend/logs/app-AAAA-MM-DD.log
 // Ex.: [2026-12-02 15:20:01] 127.0.0.1 usuario=3 POST /auth/login -> AuthController::login | 200 | 41ms
 class LogService {
-  public static string $funcao = '-';
-  public static string $erro = '';
+  public static string $funcao = '-'; // Controller::método da rota
+  public static string $erro = '';    // mensagem do fail(), se houver
   private static string $rota = '';
   private static float $inicio = 0;
 

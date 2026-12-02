@@ -5,6 +5,7 @@ import CampoSenha from '../components/CampoSenha'
 import Seo from '../components/Seo'
 import { TituloVoltar } from '../components/BotaoVoltar'
 
+// ?voltar= leva de volta à tela que pediu login
 export default function Login() {
   const { user, login } = useAuth()
   const navegar = useNavigate()

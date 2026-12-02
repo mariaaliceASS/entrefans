@@ -1,6 +1,7 @@
 <?php
 // Listagens públicas (sem login): fandoms e mural de rolês
 class PublicoController {
+  // Listagem pública 1: temas com nº de fãs e de rolês (busca e categoria opcionais)
   public static function fandoms(): void {
     $sql = "SELECT t.id, t.nome, c.nome AS categoria,
               (SELECT COUNT(*) FROM usuario_interesses ui WHERE ui.interesse_id = t.id) AS fas,
@@ -26,6 +27,7 @@ class PublicoController {
     ]);
   }
 
+  // Listagem pública 2: mural de rolês abertos (filtro por formato e fandom)
   public static function roles(): void {
     $where = 'c.expira_em > NOW()';
     $params = [];

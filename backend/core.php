@@ -3,9 +3,11 @@
 require_once __DIR__ . '/config/database.php';
 date_default_timezone_set('America/Sao_Paulo');
 
+// Lê config/config.php uma vez só.
 function cfg(): array {
   static $c;
-  return $c ??= require __DIR__ . '/config/config.php';
+  $arquivo = __DIR__ . '/config/config.php';
+  return $c ??= require (is_file($arquivo) ? $arquivo : __DIR__ . '/config/config.exemplo.php');
 }
 
 // Responde em JSON e encerra
@@ -15,7 +17,7 @@ function out($dados, int $status = 200): never {
   exit;
 }
 
-// Responde {"erro": "..."} e anota a mensagem no log
+// anota a mensagem no log
 function fail(string $msg, int $status = 400): never {
   LogService::$erro = $msg;
   out(['erro' => $msg], $status);
@@ -26,7 +28,7 @@ function body(): array {
   return json_decode(file_get_contents('php://input'), true) ?: [];
 }
 
-// Prepared statement (protege contra SQL injection)
+// Prepared statement
 function q(string $sql, array $params = []): PDOStatement {
   $s = db()->prepare($sql);
   $s->execute($params);
@@ -38,12 +40,13 @@ function str(array $a, string $chave, int $max = 255): string {
   return mb_substr(trim((string)($a[$chave] ?? '')), 0, $max);
 }
 
-// Exige login: devolve o id do usuário ou responde 401
+// Exige login
 function usuarioLogado(): int {
   if (empty($_SESSION['uid'])) fail('Faça login para continuar.', 401);
   return (int)$_SESSION['uid'];
 }
 
+// Telas públicas login opcional
 function usuarioOpcional(): ?int {
   return isset($_SESSION['uid']) ? (int)$_SESSION['uid'] : null;
 }

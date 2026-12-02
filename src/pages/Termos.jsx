@@ -4,6 +4,7 @@ import { TituloVoltar } from '../components/BotaoVoltar'
 
 const AUTOR = import.meta.env.VITE_AUTOR
 
+// Termos de uso, LGPD e política de plágio (texto fixo)
 export default function Termos() {
   return (
     <article className="space-y-5 text-sm leading-relaxed">

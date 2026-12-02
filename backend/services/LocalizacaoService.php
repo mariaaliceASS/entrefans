@@ -1,6 +1,6 @@
 <?php
-// Localização aproximada: o ponto é arredondado (~1 km) antes de gravar e
-// a API só devolve a cidade e a faixa de distância. Cidade vem do OpenStreetMap (Nominatim).
+// Localização aproximada (~1 km). A API só devolve cidade e faixa de distância.
+// Cidades vêm do OpenStreetMap (Nominatim).
 class LocalizacaoService {
   const FAIXAS = [
     2 => 'a menos de 2 km',
@@ -12,6 +12,7 @@ class LocalizacaoService {
   ];
   const RAIOS = [5, 10, 25, 50, 100];
 
+  // km -> texto ("a 2–5 km"), nunca o número exato
   public static function faixa($km): ?string {
     if ($km === null) return null;
     foreach (self::FAIXAS as $max => $texto) {
@@ -20,17 +21,19 @@ class LocalizacaoService {
     return 'a mais de 100 km';
   }
 
-  // Distância em km (fórmula de Haversine). Usa 3 parâmetros: minha lat, minha lat, minha lng.
+  // Distância em km (fórmula de Haversine). Parâmetros: lat, lat, lng de quem consulta.
   public static function sqlDistancia(): string {
     return "6371 * 2 * ASIN(SQRT(POW(SIN(RADIANS(u.lat_aprox - ?) / 2), 2)
             + COS(RADIANS(?)) * COS(RADIANS(u.lat_aprox)) * POW(SIN(RADIANS(u.lng_aprox - ?) / 2), 2)))";
   }
 
+  // [lat, lng] do usuário (null se não definiu)
   public static function posicao(?int $usuario): array {
     $r = $usuario ? q('SELECT lat_aprox, lng_aprox FROM usuarios WHERE id = ?', [$usuario])->fetch() : null;
     return [$r['lat_aprox'] ?? null, $r['lng_aprox'] ?? null];
   }
 
+  // Chamada à API do OpenStreetMap
   private static function nominatim(string $rota, array $params): array {
     $params += ['format' => 'jsonv2', 'addressdetails' => 1, 'countrycodes' => 'br'];
     $ch = curl_init("https://nominatim.openstreetmap.org/$rota?" . http_build_query($params));
@@ -52,6 +55,7 @@ class LocalizacaoService {
     return $cidade && str_starts_with($iso, 'BR-') ? [$cidade, substr($iso, 3, 2)] : null;
   }
 
+  // Busca por nome: "Canoas" -> [{nome, uf, lat, lng}]
   public static function buscarCidades(string $nome): array {
     $lista = [];
     foreach (self::nominatim('search', ['q' => $nome, 'featureType' => 'city', 'limit' => 6]) as $r) {
@@ -61,6 +65,7 @@ class LocalizacaoService {
     return array_values($lista);
   }
 
+  // Arredonda o ponto, descobre a cidade e grava
   public static function salvar(int $usuario, float $lat, float $lng): void {
     if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) fail('Coordenadas inválidas.');
     $lat = round($lat, 2); // 0,01 grau ≈ 1 km: o ponto exato é descartado

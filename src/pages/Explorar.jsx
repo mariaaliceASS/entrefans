@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { api } from '../api'
 import { CardUsuario } from '../components/Cards'
 
+// Tela inicial logada: busca de fãs por nome, interesse e distância
 export default function Explorar() {
   const [f, setF] = useState({ q: '', interesse: '', raio_km: '' })
   const [lista, setLista] = useState(null)

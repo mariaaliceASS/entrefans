@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api, dataRole } from '../api'
 
+// Foto do usuário ou a inicial do nome
 export function Avatar({ nome, foto, tamanho = 48 }) {
   const estilo = { width: tamanho, height: tamanho }
   return foto ? (
@@ -16,7 +17,7 @@ export function Avatar({ nome, foto, tamanho = 48 }) {
   )
 }
 
-// aoMudar: avisa a tela para recarregar as listas
+// Seguir/deixar de seguir via AJAX. aoMudar: recarrega a lista da tela
 export function BotaoSeguir({ id, seguindo, aoMudar }) {
   const [sigo, setSigo] = useState(seguindo)
   const alternar = async () => {
@@ -31,6 +32,7 @@ export function BotaoSeguir({ id, seguindo, aoMudar }) {
   )
 }
 
+// Cartão de um fã (Explorar e Conexões)
 export function CardUsuario({ u, aoMudar }) {
   // Guarda a tela de origem para o "Voltar" do perfil retornar para ela (ex.: Conexões)
   const { pathname } = useLocation()
@@ -73,6 +75,7 @@ export function CardUsuario({ u, aoMudar }) {
   )
 }
 
+// Cartão de um rolê. children = botões extras de cada tela
 export function CardRole({ r, children }) {
   return (
     <article className={`card flex flex-col gap-2 ${r.encerrado ? 'opacity-60' : ''}`}>

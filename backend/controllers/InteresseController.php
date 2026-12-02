@@ -4,11 +4,13 @@ class InteresseController {
   const CAMPOS = 'SELECT i.id, i.nome, i.pai_id, i.fonte, c.nome AS categoria
                   FROM interesses i JOIN categorias c ON c.id = i.categoria_id';
 
+  // Interesses de um usuário (n..n usuario_interesses)
   public static function doUsuario(int $id): array {
     return q(self::CAMPOS . ' JOIN usuario_interesses ui ON ui.interesse_id = i.id
                               WHERE ui.usuario_id = ? ORDER BY i.nome', [$id])->fetchAll();
   }
 
+  // Todos os interesses, para a tela de escolha
   public static function listar(): void {
     usuarioLogado();
     out(q(self::CAMPOS . ' ORDER BY c.id, i.nome')->fetchAll());

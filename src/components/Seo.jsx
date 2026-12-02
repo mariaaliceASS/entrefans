@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 
+// Troca o content de uma <meta> do index.html
 function setMeta(atributo, nome, valor) {
   document.head.querySelector(`meta[${atributo}="${nome}"]`)?.setAttribute('content', valor)
 }

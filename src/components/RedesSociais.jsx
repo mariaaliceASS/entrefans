@@ -41,7 +41,13 @@ export function RedesLista({ usuario }) {
         const u = usuario[r.id]
         const texto = `${r.nome}: ${r.link ? '@' : ''}${u}`
         return r.link ? (
-          <a key={r.id} className="tag hover:border-roxo" href={r.link(u)} target="_blank" rel="noopener noreferrer">
+          <a
+            key={r.id}
+            className="tag hover:border-roxo"
+            href={r.link(u)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {texto} ↗
           </a>
         ) : (

@@ -66,6 +66,7 @@ class ChamadoController {
       [$me]));
   }
 
+  // Cadastro 1..n: valida e grava um rolê do usuário
   public static function criar(): void {
     $me = usuarioLogado();
     $d = body();
@@ -97,6 +98,7 @@ class ChamadoController {
     out(['id' => $id], 201);
   }
 
+  // Apaga o rolê; quem participa sai junto
   public static function encerrar(array $p): void {
     $me = usuarioLogado();
     $apagou = q('DELETE FROM chamados WHERE id = ? AND usuario_id = ?', [$p[0], $me])->rowCount();
@@ -105,7 +107,7 @@ class ChamadoController {
     out(['ok' => true]);
   }
 
-  // "Eu topo!" = adicionar ao carrinho
+  // associa a agenda de rolês do user
   public static function topar(array $p): void {
     $me = usuarioLogado();
     $c = q('SELECT usuario_id, expira_em > NOW() AS aberto FROM chamados WHERE id = ?', [$p[0]])->fetch();
@@ -118,7 +120,7 @@ class ChamadoController {
     out(['eu_topo' => true]);
   }
 
-  // "Desistir" = tirar do carrinho
+  // tirar da lista de rolês do user
   public static function desistir(array $p): void {
     $me = usuarioLogado();
     q('DELETE FROM chamado_participantes WHERE chamado_id = ? AND usuario_id = ?', [$p[0], $me]);

@@ -72,8 +72,8 @@ src/                           front-end React
 
 1. Coloque o projeto em `C:\xampp\htdocs\entrefans\entrefans` e ligue o Apache e o MySQL.
 2. No phpMyAdmin, crie o banco **`entrefans`** (`utf8mb4_unicode_ci`), selecione-o e **importe** `backend/database/entrefans.sql`.
-3. Na pasta `backend/config`, copie `config.exemplo.php` para `config.php` e preencha a chave do Gemini e a conta do Gmail (senha de app).
-4. Na pasta `backend`, rode `composer install` (instala o PHPMailer na pasta `vendor`).
+3. Na pasta `backend/config`, copie `config.exemplo.php` para `config.php` e preencha a chave do Gemini e a conta do Gmail (senha de app). Sem esse arquivo o site funciona, mas a IA fica indisponível e os e-mails vão para `backend/logs/emails.log` (as chaves não vão no zip nem no git por segurança).
+4. O PHPMailer já vem em `backend/vendor` (no zip). Pelo git, rode `composer install` na pasta `backend`.
 5. Na raiz do projeto: `npm install` e `npm run dev` → http://localhost:5173
    (o Vite repassa `/api` e `/uploads` para o Apache em `localhost:8080`; se for outra porta, ajuste [vite.config.js](vite.config.js)).
 
@@ -90,11 +90,11 @@ Use o sistema (entrar, abrir um rolê, topar, mandar contato…) e abra `backend
 ```
 Cada linha traz data/hora, IP, usuário logado, rota, função executada, status HTTP, tempo e a mensagem de erro (se houver). Senhas e tokens nunca são gravados.
 
-## Hospedagem (Apache, ex.: Locaweb)
-1. `npm run build` → gera a pasta `dist/`.
-2. Envie para a raiz do site (`public_html`) **o conteúdo de `dist/`** (inclui o `.htaccess` que manda `/api` para o PHP e as outras rotas para o React) **e a pasta `backend/`** (com `vendor/` e `config/config.php`).
-3. Importe `entrefans.sql` no phpMyAdmin da hospedagem e troque os dados de acesso em `backend/config/database.php`.
-4. Dê permissão de escrita às pastas `backend/uploads/` e `backend/logs/`.
+## Hospedagem (Locaweb)
+- **Deploy automático:** a cada `git push` na `main`, o GitHub Actions ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) roda `npm run build` e envia por FTP a pasta `dist/` para `public_html` e o `backend/` para `public_html/backend`. Host, usuário e senha do FTP ficam nos *Secrets* do repositório, nunca no código.
+- Ficam só no servidor (o deploy não sobrescreve): `backend/config/config.php`, `backend/config/database.php` (dados do banco da Locaweb), `uploads/` e `logs/`.
+- **HTTPS:** o domínio próprio não tem certificado, então o [public/.htaccess](public/.htaccess) redireciona todo acesso para o endereço SSL compartilhado da Locaweb.
+- Banco: importar `entrefans.sql` no phpMyAdmin da hospedagem.
 
 Antes do build, confira o arquivo [`.env`](.env) (`VITE_AUTOR` e `VITE_SITE_URL`): os valores entram nas meta tags de autoria e Open Graph.
 

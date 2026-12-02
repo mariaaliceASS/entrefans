@@ -5,6 +5,7 @@ import { AuthProvider } from './AuthContext'
 import App from './App'
 import './index.css'
 
+// Início do React: rotas (BrowserRouter) + usuário logado (AuthProvider) envolvendo o App
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
