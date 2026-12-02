@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 
-// Botão "Voltar" das telas. Sem "para", volta à tela inicial: Explorar (logado) ou Fandoms (visitante).
+// Botão "Voltar" das telas.
 export default function BotaoVoltar({ para, nome }) {
   const { user } = useAuth()
   const { pathname } = useLocation()

@@ -1,7 +1,6 @@
 <?php
-// Meu perfil: dados, interesses (n..n), foto (salva em arquivo) e localização
+// Meu perfil
 class PerfilController {
-  // Redes sociais aceitas => formato do @ (é por elas que os fãs conversam, o site não tem chat)
   const REDES = [
     'instagram' => '/^[a-z0-9._]{1,30}$/i',
     'tiktok' => '/^[a-z0-9._]{2,24}$/i',
@@ -9,19 +8,18 @@ class PerfilController {
     'discord' => '/^[a-z0-9_.]{2,32}$/i',
   ];
 
-  // Aceita "@nome", "nome" ou o link do perfil e devolve só o nome ('' = sem essa rede)
+  // Aceita "@nome", "nome" ou o link do perfil
   private static function rede(string $rede, string $valor): string {
     $v = trim($valor);
     if (str_contains($v, '/')) {
       $partes = explode('/', trim(parse_url($v, PHP_URL_PATH) ?: $v, '/'));
-      $v = end($partes); // link: fica com o último pedaço do caminho
+      $v = end($partes);
     }
     $v = ltrim($v, '@');
     if ($v !== '' && !preg_match(self::REDES[$rede], $v)) fail("Usuário do " . ucfirst($rede) . " inválido.");
     return $v;
   }
 
-  // Nem o próprio usuário recebe as coordenadas, só a cidade
   private static function dados(int $id): array {
     $p = q('SELECT id, nome, username, bio, foto, cidade, uf, instagram, tiktok, x, discord,
               lat_aprox IS NOT NULL AS tem_localizacao
@@ -36,8 +34,6 @@ class PerfilController {
     out(self::dados(usuarioLogado()));
   }
 
-  // Salva dados, redes e interesses (apaga e regrava o n..n).
-  // finalizar = fim do cadastro: localização obrigatória
   public static function salvar(): void {
     $id = usuarioLogado();
     $d = body();
@@ -72,7 +68,6 @@ class PerfilController {
     out(self::dados($id));
   }
 
-  // Upload: confere tipo real e tamanho, salva com nome aleatório em uploads/
   public static function foto(): void {
     $id = usuarioLogado();
     $f = $_FILES['foto'] ?? null;

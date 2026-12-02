@@ -1,6 +1,6 @@
 <?php
 // Localização aproximada (~1 km). A API só devolve cidade e faixa de distância.
-// Cidades vêm do OpenStreetMap (Nominatim).
+//OpenStreetMap.
 class LocalizacaoService {
   const FAIXAS = [
     2 => 'a menos de 2 km',
@@ -12,7 +12,7 @@ class LocalizacaoService {
   ];
   const RAIOS = [5, 10, 25, 50, 100];
 
-  // km -> texto ("a 2–5 km"), nunca o número exato
+  // nunca o número exato
   public static function faixa($km): ?string {
     if ($km === null) return null;
     foreach (self::FAIXAS as $max => $texto) {
@@ -21,7 +21,7 @@ class LocalizacaoService {
     return 'a mais de 100 km';
   }
 
-  // Distância em km (fórmula de Haversine). Parâmetros: lat, lat, lng de quem consulta.
+  // Parâmetros: lat, lat, lng de quem consulta. fórmula de Haversine
   public static function sqlDistancia(): string {
     return "6371 * 2 * ASIN(SQRT(POW(SIN(RADIANS(u.lat_aprox - ?) / 2), 2)
             + COS(RADIANS(?)) * COS(RADIANS(u.lat_aprox)) * POW(SIN(RADIANS(u.lng_aprox - ?) / 2), 2)))";

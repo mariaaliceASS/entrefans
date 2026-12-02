@@ -84,13 +84,13 @@ export default function Roles() {
     carregar()
   }, [aba, raio])
 
-  // Limpa a lista ao trocar de aba (formatos diferentes)
+  // Limpa a lista ao trocar de aba
   const trocarAba = nova => {
     setLista(null)
     setAba(nova)
   }
 
-  // "Eu topo!" = adicionar ao carrinho (Agenda)
+  // "Eu topo!" = adicionar à agenda
   const topar = async id => {
     await api.post(`/roles/${id}/topo`)
     navegar('/agenda')

@@ -1,10 +1,9 @@
 <?php
-// Rolês (tabela chamados). 1..n: um usuário cria vários.
-// "Eu topo!" põe o rolê na Agenda, o carrinho do site (n..n: tabela chamado_participantes).
+// Rolês: um usuário cria vários.
 class ChamadoController {
   const MAX_ABERTOS = 3;
 
-  // Consulta base dos rolês. $me = null (visitante): esconde id, foto e @ do autor.
+  // Consulta base dos rolês.
   public static function buscar(?int $me, string $where, array $params = []): array {
     [$lat, $lng] = LocalizacaoService::posicao($me);
     $sql = 'SELECT c.id, c.texto, c.formato, c.quando, c.expira_em <= NOW() AS encerrado,
@@ -35,7 +34,7 @@ class ChamadoController {
     return $linhas;
   }
 
-  // Rolês de outras pessoas: online de qualquer lugar, presenciais dentro do raio
+  // online de qualquer lugar, presenciais dentro do raio
   public static function perto(): void {
     $me = usuarioLogado();
     [$lat, $lng] = LocalizacaoService::posicao($me);
@@ -58,7 +57,7 @@ class ChamadoController {
     out($roles);
   }
 
-  // Agenda (carrinho): rolês que eu topei
+  // Agenda: rolês que eu topei
   public static function agenda(): void {
     $me = usuarioLogado();
     out(self::buscar($me,

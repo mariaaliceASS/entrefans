@@ -1,9 +1,9 @@
 <?php
-// Ponto de entrada da API: toda requisição /api/... chega aqui (ver .htaccess)
+//toda requisição /api/ chega aqui
 header('Content-Type: application/json; charset=utf-8');
 require __DIR__ . '/core.php';
 
-// Carrega controllers/X.php ou services/X.php quando a classe X é usada
+// Carrega controllers/ ou services/
 spl_autoload_register(function ($classe) {
   foreach (['controllers', 'services'] as $pasta) {
     $arquivo = __DIR__ . "/$pasta/$classe.php";
@@ -11,7 +11,6 @@ spl_autoload_register(function ($classe) {
   }
 });
 
-// [método, caminho (regex), Controller::método]
 $rotas = [
   // Públicas
   ['POST',   '#^/auth/cadastro$#',        'AuthController::cadastro'],
@@ -61,7 +60,7 @@ set_exception_handler(function (Throwable $e) {
   fail('Algo deu errado. Tente novamente.', 500);
 });
 
-// Proteção contra CSRF: quem altera dados precisa vir do nosso AJAX
+// quem altera dados precisa vir do nosso AJAX
 if ($metodo !== 'GET' && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest') {
   fail('Requisição inválida.', 403);
 }

@@ -1,6 +1,5 @@
 <?php
-// Get one: um único PHP para o detalhe de qualquer recurso
-// GET /api/detalhe/{fandom|role|usuario}/{id}  (usuario exige login)
+// um único PHP para o detalhe de qualquer recurso
 class DetalheController {
   public static function ver(array $p): void {
     [$tipo, $id] = $p;
@@ -35,7 +34,6 @@ class DetalheController {
     $u = UsuarioController::listar($me, 'AND u.id = ?', [$id])[0] ?? null;
     if (!$u) return null;
 
-    // bio e redes sociais (contato entre os fãs; só quem está logado vê)
     $u += q('SELECT bio, instagram, tiktok, x, discord FROM usuarios WHERE id = ?', [$id])->fetch();
     $u['interesses'] = InteresseController::doUsuario($id);
     $u['seguidores'] = q('SELECT COUNT(*) FROM seguidores WHERE seguido_id = ?', [$id])->fetchColumn();

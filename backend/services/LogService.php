@@ -1,5 +1,4 @@
 <?php
-// Log em arquivo: uma linha por requisição + ações importantes. Arquivo: backend/logs/app-AAAA-MM-DD.log
 // Ex.: [2026-12-02 15:20:01] 127.0.0.1 usuario=3 POST /auth/login -> AuthController::login | 200 | 41ms
 class LogService {
   public static string $funcao = '-'; // Controller::método da rota
@@ -24,7 +23,6 @@ class LogService {
     });
   }
 
-  // Nunca passar senha ou token em $dados
   public static function acao(string $acao, array $dados = []): void {
     self::escrever("ACAO $acao" . ($dados ? ' ' . json_encode($dados, JSON_UNESCAPED_UNICODE) : ''));
   }

@@ -20,7 +20,7 @@ class IaController {
     out(['bio' => mb_substr($bio, 0, 140)]);
   }
 
-  // Chamada à API REST do Gemini com cURL (a chave fica só no servidor)
+  // Chamada à API REST do Gemini com cURL
   private static function gemini(string $prompt): string {
     $c = cfg();
     if (!$c['gemini_key']) {

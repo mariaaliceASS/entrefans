@@ -3,7 +3,7 @@
 require_once __DIR__ . '/config/database.php';
 date_default_timezone_set('America/Sao_Paulo');
 
-// Lê config/config.php uma vez só.
+// Lê config.php uma vez só.
 function cfg(): array {
   static $c;
   $arquivo = __DIR__ . '/config/config.php';

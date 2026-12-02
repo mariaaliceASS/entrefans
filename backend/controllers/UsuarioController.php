@@ -1,5 +1,5 @@
 <?php
-// Encontrar fãs (interesses em comum + distância) e seguir pessoas (n..n: tabela seguidores)
+// Encontrar fãs
 class UsuarioController {
   // Outros usuários com afinidade (%), interesses em comum, faixa de distância e se eu sigo
   public static function listar(int $me, string $where = '', array $params = [], string $having = ''): array {
@@ -32,7 +32,7 @@ class UsuarioController {
     return $linhas;
   }
 
-  // Busca por nome, interesse e raio. Sem filtros: só quem tem interesses em comum.
+  // Busca por nome, interesse e raio.
   public static function explorar(): void {
     $me = usuarioLogado();
     $nome = str($_GET, 'q', 60);
@@ -68,7 +68,7 @@ class UsuarioController {
     ]);
   }
 
-  // n..n seguidores (INSERT IGNORE: seguir 2x não duplica)
+  // n..n seguidores
   public static function seguir(array $p): void {
     $me = usuarioLogado();
     $id = (int)$p[0];

@@ -1,6 +1,4 @@
 <?php
-// Busca itens de um tema em APIs públicas gratuitas. A coluna "fonte" do tema diz qual API usar.
-// Se a API falhar, devolve lista vazia (o usuário ainda pode digitar o nome).
 class CatalogoService {
   public static function buscar(string $fonte, string $termo): array {
     $t = urlencode($termo);
