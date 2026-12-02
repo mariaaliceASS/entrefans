@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, emailValido, validarSenha } from '../api'
 import CampoSenha from '../components/CampoSenha'
 import Seo from '../components/Seo'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 // Sem token: pede o e-mail. Com token (link do e-mail): grava a nova senha.
 export default function RecuperarSenha() {
@@ -37,7 +38,7 @@ export default function RecuperarSenha() {
   return (
     <div className="mx-auto max-w-md">
       <Seo titulo="Recuperar senha" descricao="Recupere o acesso à sua conta do EntreFans." />
-      <h1 className="titulo">{token ? 'Criar nova senha' : 'Esqueci minha senha'}</h1>
+      <TituloVoltar>{token ? 'Criar nova senha' : 'Esqueci minha senha'}</TituloVoltar>
       <form onSubmit={enviar} className="card space-y-4">
         {token ? (
           <>

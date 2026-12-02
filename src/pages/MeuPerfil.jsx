@@ -6,6 +6,7 @@ import FotoUpload from '../components/FotoUpload'
 import Localizacao from '../components/Localizacao'
 import EscolherInteresses from '../components/EscolherInteresses'
 import { RedesEditor } from '../components/RedesSociais'
+import BotaoVoltar, { TituloVoltar } from '../components/BotaoVoltar'
 
 // Primeiro acesso: etapa 1 (interesses) e etapa 2 (dados). Depois: página única.
 export default function MeuPerfil() {
@@ -118,7 +119,7 @@ export default function MeuPerfil() {
 
   return (
     <>
-      <h1 className="titulo">Meu perfil</h1>
+      <TituloVoltar>Meu perfil</TituloVoltar>
       {etapa === 2 && <p className="font-mono text-xs uppercase text-roxo">Etapa 2 de 2 · Seus dados</p>}
       <section className="card space-y-3">
         <h2>Foto</h2>
@@ -210,6 +211,7 @@ export default function MeuPerfil() {
 
       {msg && <p className="ok">{msg}</p>}
       <div className="flex flex-wrap gap-3">
+        <BotaoVoltar />
         {etapa === 2 && (
           <button onClick={() => setEtapa(1)} className="btn-secundario">
             ◂ Voltar aos interesses

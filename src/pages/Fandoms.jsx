@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import Seo from '../components/Seo'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 // Listagem pública 1
 export default function Fandoms() {
@@ -23,7 +24,7 @@ export default function Fandoms() {
         titulo="Fandoms"
         descricao="Explore os fandoms do EntreFans: K-pop, animes, games, séries, RPG de mesa, livros e mais."
       />
-      <h1 className="titulo">Fandoms</h1>
+      <TituloVoltar>Fandoms</TituloVoltar>
       <p className="text-sm text-suave">
         Escolha um fandom para ver os rolês abertos. Para participar,{' '}
         <Link to="/cadastro" className="text-roxo underline">

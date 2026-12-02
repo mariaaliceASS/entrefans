@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Seo from '../components/Seo'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 const AUTOR = import.meta.env.VITE_AUTOR
 
@@ -10,7 +11,7 @@ export default function Termos() {
         titulo="Termos de uso, privacidade e plágio"
         descricao="Termos de uso do EntreFans, política de privacidade conforme a LGPD e política de plágio e direitos autorais."
       />
-      <h1 className="titulo">Termos e políticas</h1>
+      <TituloVoltar>Termos e políticas</TituloVoltar>
       <p className="text-suave">Ao criar uma conta você declara que leu e concorda com tudo abaixo.</p>
 
       <section id="termos" className="card space-y-2">

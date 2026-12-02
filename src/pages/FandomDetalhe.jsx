@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import Seo from '../components/Seo'
 import { CardRole } from '../components/Cards'
+import BotaoVoltar from '../components/BotaoVoltar'
 
 // Get one: /api/detalhe/fandom/{id}
 export default function FandomDetalhe() {
@@ -25,6 +26,7 @@ export default function FandomDetalhe() {
         titulo={f.nome}
         descricao={`${f.nome} no EntreFans: ${f.fas} fãs e ${f.roles.length} rolês abertos.`}
       />
+      <BotaoVoltar />
       <p className="font-mono text-xs uppercase text-roxo">
         <Link to="/fandoms">Fandoms</Link> › {f.categoria}
         {f.tema && (

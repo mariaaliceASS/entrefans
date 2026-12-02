@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { CardUsuario } from '../components/Cards'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 // Seguir alguém recarrega as listas via AJAX, sem recarregar a página
 export default function Conexoes() {
@@ -13,7 +14,7 @@ export default function Conexoes() {
 
   return (
     <>
-      <h1 className="titulo">Conexões</h1>
+      <TituloVoltar>Conexões</TituloVoltar>
       {[
         ['seguindo', 'Quem eu sigo'],
         ['seguidores', 'Quem me segue'],

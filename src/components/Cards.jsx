@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { api, dataRole } from '../api'
 
 export function Avatar({ nome, foto, tamanho = 48 }) {
@@ -32,12 +32,19 @@ export function BotaoSeguir({ id, seguindo, aoMudar }) {
 }
 
 export function CardUsuario({ u, aoMudar }) {
+  // Guarda a tela de origem para o "Voltar" do perfil retornar para ela (ex.: Conexões)
+  const { pathname } = useLocation()
+  const origem = { voltar: pathname }
   return (
     <article className="card space-y-3">
       <div className="flex items-start gap-3">
         <Avatar nome={u.nome} foto={u.foto} tamanho={56} />
         <div className="flex-1">
-          <Link to={`/u/${u.id}`} className="font-titulo text-lg font-semibold hover:text-roxo">
+          <Link
+            to={`/u/${u.id}`}
+            state={origem}
+            className="font-titulo text-lg font-semibold hover:text-roxo"
+          >
             {u.nome}
           </Link>
           <div className="text-xs text-suave">
@@ -57,7 +64,7 @@ export function CardUsuario({ u, aoMudar }) {
         </div>
       )}
       <div className="flex gap-2">
-        <Link to={`/u/${u.id}`} className="btn-secundario">
+        <Link to={`/u/${u.id}`} state={origem} className="btn-secundario">
           Ver perfil
         </Link>
         <BotaoSeguir id={u.id} seguindo={u.seguindo} aoMudar={aoMudar} />

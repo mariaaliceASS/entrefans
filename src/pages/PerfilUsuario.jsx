@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { Avatar, BotaoSeguir, CardRole } from '../components/Cards'
 import { RedesLista } from '../components/RedesSociais'
+import BotaoVoltar from '../components/BotaoVoltar'
+
+// Telas que abrem perfis e para onde o "Voltar" retorna (sem origem conhecida: Explorar)
+const ORIGENS = { '/conexoes': 'Conexões' }
 
 // Get one: /api/detalhe/usuario/{id}
 export default function PerfilUsuario() {
   const { id } = useParams()
+  const { state } = useLocation()
+  const origem = ORIGENS[state?.voltar] ? state.voltar : undefined
   const [u, setU] = useState(null)
   const [erro, setErro] = useState('')
 
@@ -20,6 +26,9 @@ export default function PerfilUsuario() {
 
   return (
     <>
+      <div>
+        <BotaoVoltar para={origem} nome={ORIGENS[origem]} />
+      </div>
       <section className="card flex flex-wrap items-center gap-4">
         <Avatar nome={u.nome} foto={u.foto} tamanho={96} />
         <div className="flex-1">

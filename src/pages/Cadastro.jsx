@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext'
 import { emailValido, validarSenha } from '../api'
 import CampoSenha from '../components/CampoSenha'
 import Seo from '../components/Seo'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 // Validação no front (HTML + validar) e de novo no PHP
 export default function Cadastro() {
@@ -49,7 +50,7 @@ export default function Cadastro() {
         titulo="Criar conta"
         descricao="Cadastre-se grátis no EntreFans para encontrar fãs dos seus fandoms perto de você e marcar rolês."
       />
-      <h1 className="titulo">Criar conta</h1>
+      <TituloVoltar>Criar conta</TituloVoltar>
       <form onSubmit={enviar} className="card space-y-4">
         <div>
           <label className="label" htmlFor="nome">

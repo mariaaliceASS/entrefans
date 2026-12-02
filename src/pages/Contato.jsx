@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, emailValido } from '../api'
 import { useAuth } from '../AuthContext'
 import Seo from '../components/Seo'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 export default function Contato() {
   const { user } = useAuth()
@@ -32,7 +33,7 @@ export default function Contato() {
         titulo="Fale conosco"
         descricao="Envie dúvidas, sugestões, denúncias ou pedidos sobre seus dados (LGPD) para a equipe do EntreFans."
       />
-      <h1 className="titulo">Fale conosco</h1>
+      <TituloVoltar>Fale conosco</TituloVoltar>
       <form onSubmit={enviar} className="card space-y-4">
         <div>
           <label className="label" htmlFor="nome">

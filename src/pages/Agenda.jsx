@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { CardRole } from '../components/Cards'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 // Agenda = carrinho (n..n usuários x rolês)
 export default function Agenda() {
@@ -19,7 +20,7 @@ export default function Agenda() {
 
   return (
     <>
-      <h1 className="titulo">Minha agenda</h1>
+      <TituloVoltar>Minha agenda</TituloVoltar>
       <p className="text-sm text-suave">Os rolês que você topou. {lista && `${lista.length} na agenda.`}</p>
       {!lista ? (
         <p>Carregando…</p>

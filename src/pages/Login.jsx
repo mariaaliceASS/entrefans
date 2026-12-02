@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import CampoSenha from '../components/CampoSenha'
 import Seo from '../components/Seo'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 export default function Login() {
   const { user, login } = useAuth()
@@ -29,7 +30,7 @@ export default function Login() {
         titulo="Entrar"
         descricao="Entre no EntreFans e encontre fãs perto de você que curtem os mesmos animes, bandas, jogos e séries."
       />
-      <h1 className="titulo">Entrar</h1>
+      <TituloVoltar>Entrar</TituloVoltar>
       <form onSubmit={enviar} className="card space-y-4">
         <div>
           <label className="label" htmlFor="login">

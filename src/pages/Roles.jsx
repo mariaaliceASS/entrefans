@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { Avatar, CardRole } from '../components/Cards'
+import { TituloVoltar } from '../components/BotaoVoltar'
 
 // Cadastro 1..n: um usuário cria vários rolês
 function NovoRole({ aoCriar }) {
@@ -103,8 +104,8 @@ export default function Roles() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="titulo">Rolês</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TituloVoltar>Rolês</TituloVoltar>
         <button onClick={() => setCriando(!criando)} className="btn-primario">
           {criando ? 'Cancelar' : '+ Novo rolê'}
         </button>
