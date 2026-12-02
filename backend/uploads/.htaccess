@@ -1,3 +1,4 @@
-php_flag engine off
-RemoveHandler .php .phtml
-Options -ExecCGI -Indexes
+# Pasta das fotos de perfil: impede que arquivos de código enviados aqui sejam executados ou abertos
+<FilesMatch "\.(php|phtml|phar|php\d)$">
+  Require all denied
+</FilesMatch>

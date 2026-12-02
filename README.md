@@ -8,7 +8,7 @@ e combinarem **rolês** (encontros presenciais ou online).
 - **Banco de dados (export):** [`backend/database/entrefans.sql`](backend/database/entrefans.sql)
 - **Conta de teste:** login `demo` (ou `demo@entrefans.com`) · senha `demo12345`
 
-**Tecnologias:** React 18 + React Router 6 + TypeScript + Tailwind (front-end, SPA) · PHP 8 puro com PDO (API REST, sem frameworks) · MySQL/MariaDB.
+**Tecnologias:** React 18 + React Router 6 + Tailwind (front-end SPA, em JavaScript) · PHP 8 puro com PDO (API, sem frameworks) · MySQL/MariaDB · PHPMailer (envio de e-mail).
 
 ---
 
@@ -16,28 +16,55 @@ e combinarem **rolês** (encontros presenciais ou online).
 
 | Requisito | Onde |
 |---|---|
-| React + React Router, SPA e AJAX | todo o front-end ([src/App.tsx](src/App.tsx)); as chamadas AJAX passam por [src/services/api.ts](src/services/api.ts) |
-| Login (1) | tela `/login` · `POST /api/auth/login` ([AuthController](backend/controllers/AuthController.php)) |
-| Recuperação de senha (2) | telas `/esqueci-senha` e `/redefinir-senha?token=…` · token aleatório, só o hash fica no banco, vale 1 h e só uma vez |
-| Foto do usuário salva em arquivo (3) | onboarding e Meu Perfil · `POST /api/perfis/me/foto` grava em `backend/uploads/` (tipo real conferido, até 5 MB, nome aleatório) |
-| Cadastro de usuário com validação no front e no back | tela `/cadastro` ([Cadastro.tsx](src/pages/Cadastro.tsx) + [validacao.ts](src/services/validacao.ts)) · `AuthController::register` |
-| Termos de serviço, privacidade (LGPD) e política de plágio | tela `/termos` (seções `#privacidade` e `#plagio`); aceite obrigatório no cadastro (`usuarios.termos_aceitos_em`) |
-| Fale conosco com validação, enviando e-mail via PHP | tela `/contato` · [ContatoController](backend/controllers/ContatoController.php) grava em `contatos` e envia com `mail()` ([MailService](backend/services/MailService.php)) |
-| Meta tags de autoria/plágio e Open Graph | [index.html](index.html) (author, copyright, plagiarism, dcterms, og:, twitter:, JSON-LD) + [Seo.tsx](src/components/Seo.tsx) atualiza título/OG em cada tela pública; `robots.txt`, `sitemap.xml`, `llms.txt` em `public/` |
-| Detalhe de 1 item, **um único PHP para todos os recursos** | [DetalheController.php](backend/controllers/DetalheController.php): `GET /api/detalhe/{fandom\|role\|usuario}/{id}` · telas `/fandom/:id`, `/role/:id`, `/u/:id` |
-| Carrinho (n..n) com botão que leva até ele | **Agenda** (`/agenda`): o botão **“Eu topo!”** de um rolê o adiciona à agenda e abre a tela; “Desistir” remove. Tabela `chamado_participantes` (usuários × rolês) |
-| 2 cadastros simples | **usuários** (`/cadastro`) e **mensagens de contato** (`/contato`, tabela `contatos`) |
-| 1 cadastro 1..n | **rolês**: um usuário tem vários rolês (`chamados.usuario_id`), tela `/roles` (criar, listar, encerrar) |
-| 2 cadastros n..n | **interesses do usuário** (`usuario_interesses`) e **seguidores/conexões** (`seguidores`, usuário × usuário); além da agenda (`chamado_participantes`) |
-| 2 listagens públicas | **Fandoms** (`/fandoms`) e **Mural de rolês** (`/mural`), sem login · [PublicoController](backend/controllers/PublicoController.php) |
-| Recurso com LLM | **“Sugerir bio com IA”** em Meu Perfil · `POST /api/ia/bio` → Google Gemini ([IaService](backend/services/IaService.php)) |
-| Log em arquivo de todas as rotas e ações | [LogService](backend/services/LogService.php): uma linha por requisição + ações (login, cadastro, e-mail, IA, rolês…) em `backend/logs/app-AAAA-MM-DD.log` |
-| Arquivo PHP só para conexão com o banco | [backend/config/database.php](backend/config/database.php) |
-| Cabeçalho e rodapé reaproveitados | [Header.tsx](src/components/Header.tsx), [PublicLayout.tsx](src/components/PublicLayout.tsx) e [Footer.tsx](src/components/Footer.tsx) (Full React) |
+| React + React Router | todo o front-end; as rotas ficam em [src/App.jsx](src/App.jsx) |
+| AJAX e SPA | todas as telas buscam dados sem recarregar a página; as chamadas passam por [src/api.js](src/api.js) (`fetch`) |
+| Banco MySQL com 6 a 8 tabelas + `.sql` | 8 tabelas, ver [backend/database/entrefans.sql](backend/database/entrefans.sql) |
+| Login | tela `/login` · `AuthController::login` ([AuthController.php](backend/controllers/AuthController.php)) |
+| Recuperação de senha | telas `/esqueci-senha` e `/redefinir-senha?token=…` ([RecuperarSenha.jsx](src/pages/RecuperarSenha.jsx)) · o PHP envia por e-mail um link com token que vale 1 hora |
+| Foto do usuário salva em arquivo | Meu Perfil ([FotoUpload.jsx](src/components/FotoUpload.jsx)) · `PerfilController::foto` grava em `backend/uploads/` |
+| Cadastro de usuário com validação no front e no back | tela `/cadastro` ([Cadastro.jsx](src/pages/Cadastro.jsx): atributos HTML + função `validar`) · `AuthController::cadastro` valida de novo |
+| Termos de serviço, privacidade (LGPD) e plágio | tela `/termos` ([Termos.jsx](src/pages/Termos.jsx)); aceite obrigatório no cadastro |
+| Fale conosco com validação e e-mail via PHP | tela `/contato` · [ContatoController.php](backend/controllers/ContatoController.php) grava em `contatos` e envia com [MailService.php](backend/services/MailService.php) |
+| Meta tags de autoria/plágio e Open Graph | [index.html](index.html) (`author`, `copyright`, `plagiarism`, `og:*`) + [Seo.jsx](src/components/Seo.jsx), que troca título e `og:` em cada tela pública |
+| Detalhe de 1 item, **um único PHP para todos** | [DetalheController.php](backend/controllers/DetalheController.php): `GET /api/detalhe/{fandom\|role\|usuario}/{id}` · telas `/fandom/:id`, `/role/:id`, `/u/:id` |
+| Carrinho (n..n) com botão que leva até ele | **Agenda** (`/agenda`): o botão **"Eu topo!"** de um rolê o adiciona à agenda e abre a tela; "Desistir" remove · tabela `chamado_participantes` |
+| 2 cadastros simples | **usuários** (`/cadastro`) e **mensagens de contato** (`/contato`) |
+| 1 cadastro 1..n | **rolês**: um usuário cria vários rolês (`chamados.usuario_id`) · tela `/roles` |
+| 2 cadastros n..n | **interesses do usuário** (`usuario_interesses`, em Meu Perfil) e **seguir pessoas** (`seguidores`); a agenda (`chamado_participantes`) é o terceiro |
+| 2 listagens públicas | **Fandoms** (`/fandoms`) e **Mural de rolês** (`/mural`), sem login · [PublicoController.php](backend/controllers/PublicoController.php) |
+| Recurso com LLM | botão **"Sugerir bio com IA"** em Meu Perfil · [IaController.php](backend/controllers/IaController.php) chama o Google Gemini |
+| Log em arquivo de todas as rotas e ações | [LogService.php](backend/services/LogService.php): uma linha por requisição + as ações (login, cadastro, e-mail, rolês…) em `backend/logs/app-AAAA-MM-DD.log` |
+| Arquivo PHP só para a conexão com o banco | [backend/config/database.php](backend/config/database.php) |
+| Cabeçalho e rodapé reaproveitados | [Layout.jsx](src/components/Layout.jsx) (cabeçalho + rodapé de todas as telas, tudo em React) |
 
-### Banco de dados (11 tabelas)
-`usuarios`, `perfis` (1..1 com usuário), `cidades`, `categorias`, `interesses` (categoria 1..n interesses; tema → itens),
-`usuario_interesses` (n..n), `seguidores` (n..n), `redes_sociais`, `chamados` (rolês, 1..n), `chamado_participantes` (n..n, agenda) e `contatos`.
+### Banco de dados (8 tabelas)
+| Tabela | Para quê |
+|---|---|
+| `usuarios` | conta, foto, bio, cidade e localização aproximada |
+| `contatos` | mensagens do Fale conosco |
+| `categorias` | Música, Jogos, Livros… |
+| `interesses` | temas (K-pop) e itens (BTS); 1..n com categorias; o tema é o "pai" dos itens (`pai_id`) |
+| `chamados` | rolês (1..n com usuários) |
+| `usuario_interesses` | n..n usuários × interesses |
+| `seguidores` | n..n usuários × usuários |
+| `chamado_participantes` | n..n usuários × rolês = a agenda (carrinho) |
+
+### Estrutura do código
+```
+backend/                       API em PHP
+  index.php                    ponto de entrada: lista de rotas + chama o controller certo
+  core.php                     funções de apoio (responder JSON, consultar o banco, exigir login)
+  config/database.php          conexão com o banco (PDO)
+  config/config.php            chaves e senhas (não vai para o git; modelo em config.exemplo.php)
+  controllers/                 uma classe por assunto (Auth, Perfil, Chamado, Detalhe, Publico, ...)
+  services/                    Log, e-mail, localização (OpenStreetMap) e catálogo (APIs externas)
+src/                           front-end React
+  App.jsx                      rotas (React Router)
+  api.js                       AJAX (fetch) + validações
+  AuthContext.jsx              usuário logado, disponível para todas as telas
+  components/                  Layout (cabeçalho/rodapé), cards, foto, localização, interesses, SEO
+  pages/                       uma tela por arquivo
+```
 
 ---
 
@@ -45,50 +72,35 @@ e combinarem **rolês** (encontros presenciais ou online).
 
 1. Coloque o projeto em `C:\xampp\htdocs\entrefans\entrefans` e ligue o Apache e o MySQL.
 2. No phpMyAdmin, crie o banco **`entrefans`** (`utf8mb4_unicode_ci`), selecione-o e **importe** `backend/database/entrefans.sql`.
-3. Confira usuário/senha do banco em [`backend/config/database.php`](backend/config/database.php).
-4. Na raiz do projeto: `npm install` e `npm run dev` → http://localhost:5173
-   (o Vite repassa `/api` e `/uploads` para o Apache; se o seu Apache não estiver em `localhost:8080` ou o caminho for outro, ajuste [vite.config.ts](vite.config.ts)).
+3. Na pasta `backend/config`, copie `config.exemplo.php` para `config.php` e preencha a chave do Gemini e a conta do Gmail (senha de app).
+4. Na pasta `backend`, rode `composer install` (instala o PHPMailer na pasta `vendor`).
+5. Na raiz do projeto: `npm install` e `npm run dev` → http://localhost:5173
+   (o Vite repassa `/api` e `/uploads` para o Apache em `localhost:8080`; se for outra porta, ajuste [vite.config.js](vite.config.js)).
 
-### Configurações ([backend/config/config.php](backend/config/config.php))
-- **IA:** coloque a chave gratuita do Gemini em `gemini_key` (gere em https://aistudio.google.com/apikey). Sem a chave, o botão avisa que a IA não está configurada.
-- **E-mail:** `email_remetente` e `email_contato` (quem recebe o Fale conosco). `app_url` é usado no link de recuperação de senha.
-- **No XAMPP o `mail()` normalmente não envia.** Nesse caso o e-mail é gravado em `backend/logs/emails.log` (dá para copiar dali o link de recuperação de senha). Na hospedagem o `mail()` funciona normalmente.
-
-### Autoria nas meta tags
-Edite o arquivo [`.env`](.env) (`VITE_AUTOR` e `VITE_SITE_URL`) antes do build: os valores entram nas meta tags de autoria/OG, no rodapé e nos termos.
-Troque também `seu-dominio.com.br` em `public/robots.txt` e `public/sitemap.xml`.
+Se o envio de e-mail falhar, o conteúdo fica gravado em `backend/logs/emails.log` (dá para copiar dali o link de recuperação de senha).
 
 ## Como ver os logs (demonstração)
 Use o sistema (entrar, abrir um rolê, topar, mandar contato…) e abra `backend/logs/app-AAAA-MM-DD.log`:
 ```
-[2026-11-18 15:31:17] ::1 usuario=1 ACAO login_ok {"login":"demo"}
-[2026-11-18 15:31:17] ::1 usuario=1 POST /auth/login -> AuthController::login | 200 | 140ms
-[2026-11-18 15:31:18] ::1 usuario=1 ACAO role_topei {"id":5}
-[2026-11-18 15:31:18] ::1 usuario=1 POST /chamados/5/topo -> ChamadoController::topar | 200 | 9ms
-[2026-11-18 15:31:21] ::1 usuario=1 POST /ia/bio -> IaController::bio | 503 | 5ms | O recurso de IA não está configurado…
+[2026-12-02 15:31:17] ::1 usuario=1 ACAO login_ok {"login":"demo"}
+[2026-12-02 15:31:17] ::1 usuario=1 POST /auth/login -> AuthController::login | 200 | 120ms
+[2026-12-02 15:31:18] ::1 usuario=1 ACAO role_topei {"id":"5"}
+[2026-12-02 15:31:18] ::1 usuario=1 POST /roles/5/topo -> ChamadoController::topar | 200 | 9ms
+[2026-12-02 15:31:21] ::1 usuario=1 POST /contato -> ContatoController::enviar | 400 | 3ms | Informe seu nome.
 ```
 Cada linha traz data/hora, IP, usuário logado, rota, função executada, status HTTP, tempo e a mensagem de erro (se houver). Senhas e tokens nunca são gravados.
-A pasta `logs/` é bloqueada para acesso pela web.
 
 ## Hospedagem (Apache, ex.: Locaweb)
 1. `npm run build` → gera a pasta `dist/`.
-2. Envie para a raiz do site (`public_html`): **o conteúdo de `dist/`** (inclui o `.htaccess` que manda `/api` para o PHP e as outras rotas para o React) **e a pasta `backend/`**.
+2. Envie para a raiz do site (`public_html`) **o conteúdo de `dist/`** (inclui o `.htaccess` que manda `/api` para o PHP e as outras rotas para o React) **e a pasta `backend/`** (com `vendor/` e `config/config.php`).
 3. Importe `entrefans.sql` no phpMyAdmin da hospedagem e troque os dados de acesso em `backend/config/database.php`.
-4. Em `backend/config/config.php`, ajuste `app_url` para o endereço do site, os e-mails e a chave do Gemini.
-5. Dê permissão de escrita às pastas `backend/uploads/` e `backend/logs/`.
+4. Dê permissão de escrita às pastas `backend/uploads/` e `backend/logs/`.
 
----
-
-## Funcionalidades
-- **Descobrir:** recomendações por interesses em comum + proximidade (score = % de afinidade + bônus por faixa de distância).
-- **Explorar:** busca por nome, fandom e distância. **Perfil de outros fãs:** afinidade, interesses e redes sociais (conforme a visibilidade escolhida).
-- **Conexões:** seguir; quando as duas pessoas se seguem, viram conexão. Solicitações com aceitar/recusar e aviso no menu.
-- **Rolês:** convite ligado a um interesse, presencial (aparece para quem está no raio escolhido) ou online; até 3 abertos por pessoa; somem sozinhos depois da data (ou de 7 dias). Só o autor vê quem topou.
-- **Interesses em 2 níveis** (tema › itens), com busca em APIs públicas gratuitas pelo backend: iTunes (música), TVMaze (séries/doramas), Wikidata (filmes), AniList (anime/mangá), Steam (jogos), Open Library (livros).
+Antes do build, confira o arquivo [`.env`](.env) (`VITE_AUTOR` e `VITE_SITE_URL`): os valores entram nas meta tags de autoria e Open Graph.
 
 ## Segurança e privacidade
-- PDO com prepared statements; senhas com `password_hash`; sessão em cookie HttpOnly + SameSite; header obrigatório contra CSRF.
-- Validação de todos os dados no backend, mesmo os já validados no front.
-- Upload: tipo real do arquivo (finfo), 5 MB, nome aleatório, PHP desativado em `uploads/`.
-- **Localização aproximada:** o ponto é encaixado numa quadrícula de ~1 km antes de ser gravado; a API nunca devolve coordenadas, só a cidade e a faixa de distância (“a menos de 2 km”). Cidade via OpenStreetMap/Nominatim.
-- Listagens públicas mostram só o primeiro nome e a cidade de quem criou o rolê.
+- PDO com prepared statements (contra SQL injection); senhas com `password_hash`; sessão em cookie HttpOnly.
+- Todos os dados são validados de novo no PHP, mesmo os já validados no React.
+- Upload: o PHP confere o tipo real do arquivo, limita a 5 MB e salva com nome aleatório.
+- **Localização aproximada:** o ponto é arredondado para ~1 km antes de ser gravado; a API nunca devolve coordenadas, só a cidade e a faixa de distância ("a menos de 2 km").
+- Visitantes sem login veem só o primeiro nome e a cidade de quem criou o rolê.

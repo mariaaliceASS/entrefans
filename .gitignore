@@ -4,5 +4,5 @@ backend/uploads/*
 !backend/uploads/.htaccess
 backend/logs/*
 !backend/logs/.htaccess
-backend/config/email.php
+backend/config/config.php
 backend/vendor/

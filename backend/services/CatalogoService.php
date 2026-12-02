@@ -1,100 +1,72 @@
 <?php
 /**
- * Busca itens de um tema (grupos, séries, animes, jogos, livros...) em APIs públicas gratuitas, sem chave:
- *   musica  -> iTunes Search (artistas)      filmes  -> Wikidata (títulos em português)
- *   series  -> TVMaze                         doramas -> TVMaze (só produções asiáticas)
- *   anime   -> AniList (GraphQL)              manga   -> AniList (GraphQL)
- *   games   -> Steam Store                    livros  -> Open Library
- * Resultados ficam em cache por 1 dia. Se a API falhar, devolve lista vazia (o usuário ainda pode adicionar à mão).
+ * Busca itens de um tema (artistas, séries, animes, jogos, livros...) em APIs públicas gratuitas, sem chave.
+ * Cada tema da tabela "interesses" tem uma "fonte" que diz qual API usar:
+ *   musica -> iTunes      series/doramas -> TVMaze    filmes -> Wikidata
+ *   anime/manga -> AniList    games -> Steam          livros -> Open Library
+ * Se a API falhar, devolve lista vazia (o usuário ainda pode adicionar o item digitando o nome).
  */
 class CatalogoService {
-  const FONTES = ['musica', 'filmes', 'series', 'doramas', 'anime', 'manga', 'games', 'livros'];
-
-  /** @return array<int, array{nome: string, detalhe: string}> */
-  public static function buscar(string $fonte, string $q): array {
-    if (!in_array($fonte, self::FONTES, true)) return [];
-    $file = sys_get_temp_dir() . '/entrefans_cat_' . md5("$fonte|" . mb_strtolower($q)) . '.json';
-    if (is_file($file) && filemtime($file) > time() - 86400) return json_decode((string)file_get_contents($file), true) ?: [];
-    try { $r = self::$fonte($q); } catch (Throwable $e) { error_log("CatalogoService($fonte): " . $e->getMessage()); return []; }
-    // Remove nomes repetidos e corta no tamanho da coluna
-    $vistos = []; $out = [];
-    foreach ($r as $item) {
-      $nome = mb_substr(trim($item['nome']), 0, 60); $k = mb_strtolower($nome);
-      if ($nome === '' || isset($vistos[$k])) continue;
-      $vistos[$k] = true; $out[] = ['nome' => $nome, 'detalhe' => trim($item['detalhe'] ?? '')];
-      if (count($out) >= 10) break;
+  /** @return array lista de ['nome' => ..., 'detalhe' => ...] (até 10, sem nomes repetidos) */
+  public static function buscar(string $fonte, string $termo): array {
+    $t = urlencode($termo);
+    try {
+      switch ($fonte) {
+        case 'musica':
+          $d = self::get("https://itunes.apple.com/search?term=$t&entity=musicArtist&limit=10&country=BR");
+          $lista = array_map(fn($a) => [$a['artistName'], $a['primaryGenreName'] ?? ''], $d['results'] ?? []);
+          break;
+        case 'series':
+        case 'doramas':
+          $d = self::get("https://api.tvmaze.com/search/shows?q=$t");
+          $asiaticas = ['Korean', 'Japanese', 'Chinese', 'Thai'];
+          if ($fonte === 'doramas') $d = array_filter($d, fn($r) => in_array($r['show']['language'], $asiaticas));
+          $lista = array_map(fn($r) => [$r['show']['name'], substr($r['show']['premiered'] ?? '', 0, 4)], $d);
+          break;
+        case 'filmes':
+          $d = self::get("https://www.wikidata.org/w/api.php?action=wbsearchentities&search=$t&language=pt&uselang=pt&type=item&limit=20&format=json");
+          $filmes = array_filter($d['search'] ?? [], fn($s) => preg_match('/filme|franquia|saga/i', $s['description'] ?? ''));
+          $lista = array_map(fn($s) => [$s['label'], $s['description']], $filmes);
+          break;
+        case 'anime':
+        case 'manga':
+          $gql = 'query($s:String,$t:MediaType){Page(perPage:10){media(search:$s,type:$t,isAdult:false){title{romaji english} startDate{year}}}}';
+          $d = self::get('https://graphql.anilist.co', ['query' => $gql, 'variables' => ['s' => $termo, 't' => strtoupper($fonte)]]);
+          $lista = array_map(fn($m) => [$m['title']['english'] ?: $m['title']['romaji'], (string)$m['startDate']['year']], $d['data']['Page']['media'] ?? []);
+          break;
+        case 'games':
+          $d = self::get("https://store.steampowered.com/api/storesearch/?term=$t&l=portuguese&cc=BR");
+          $lista = array_map(fn($g) => [$g['name'], 'Steam'], $d['items'] ?? []);
+          break;
+        case 'livros':
+          $d = self::get("https://openlibrary.org/search.json?q=$t&limit=10&fields=title,author_name");
+          $lista = array_map(fn($b) => [$b['title'], $b['author_name'][0] ?? ''], $d['docs'] ?? []);
+          break;
+        default:
+          return [];
+      }
+    } catch (Exception $e) {
+      return [];
     }
-    @file_put_contents($file, json_encode($out, JSON_UNESCAPED_UNICODE));
-    return $out;
+    $resultado = [];
+    foreach ($lista as [$nome, $detalhe]) {
+      $nome = mb_substr(trim($nome), 0, 60);
+      $resultado[mb_strtolower($nome)] = ['nome' => $nome, 'detalhe' => $detalhe]; // a chave remove nomes repetidos
+    }
+    return array_slice(array_values($resultado), 0, 10);
   }
 
-  private static function http(string $url, ?array $jsonPost = null): array {
-    $c = curl_init($url);
-    $opts = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_FOLLOWLOCATION => true,
-             CURLOPT_USERAGENT => 'EntreFans/1.0', CURLOPT_HTTPHEADER => ['Accept: application/json']];
-    if ($jsonPost !== null) {
-      $opts[CURLOPT_POST] = true; $opts[CURLOPT_POSTFIELDS] = json_encode($jsonPost);
-      $opts[CURLOPT_HTTPHEADER][] = 'Content-Type: application/json';
+  /** GET (ou POST com JSON, para o GraphQL do AniList) e devolve a resposta decodificada. */
+  private static function get(string $url, ?array $postJson = null): array {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_USERAGENT => 'EntreFans/1.0']);
+    if ($postJson) {
+      curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($postJson));
+      curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
     }
-    curl_setopt_array($c, $opts);
-    $body = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); $err = curl_error($c); curl_close($c);
-    if ($body === false || $code >= 400) throw new RuntimeException("HTTP $code $err");
-    return json_decode($body, true) ?: [];
-  }
-  private static function ano(?string $data): string { return $data ? substr($data, 0, 4) : ''; }
-  private static function juntar(string ...$p): string { return implode(' · ', array_filter($p)); }
-
-  private static function musica(string $q): array {
-    $d = self::http('https://itunes.apple.com/search?' . http_build_query(['term' => $q, 'entity' => 'musicArtist', 'limit' => 15, 'country' => 'BR']));
-    return array_map(fn($a) => ['nome' => $a['artistName'], 'detalhe' => $a['primaryGenreName'] ?? ''], $d['results'] ?? []);
-  }
-  private static function filmes(string $q): array {
-    $d = self::http('https://www.wikidata.org/w/api.php?' . http_build_query(['action' => 'wbsearchentities', 'search' => $q, 'language' => 'pt',
-      'uselang' => 'pt', 'type' => 'item', 'limit' => 30, 'format' => 'json']));
-    $out = [];
-    foreach ($d['search'] ?? [] as $s) {
-      $desc = $s['description'] ?? '';
-      if (preg_match('/\b(filme|film|franquia|franchise|saga|trilogia|trilogy)\b/i', $desc)) $out[] = ['nome' => $s['label'], 'detalhe' => $desc];
-    }
-    return $out;
-  }
-  private static function tvmaze(string $q, bool $asiaticas): array {
-    $d = self::http('https://api.tvmaze.com/search/shows?' . http_build_query(['q' => $q]));
-    $asia = ['Korean', 'Japanese', 'Chinese', 'Thai', 'Taiwanese'];
-    $out = [];
-    foreach ($d as $r) {
-      $s = $r['show'];
-      if ($asiaticas && !in_array($s['language'] ?? '', $asia, true)) continue;
-      $canal = $s['network']['name'] ?? $s['webChannel']['name'] ?? '';
-      $out[] = ['nome' => $s['name'], 'detalhe' => self::juntar(self::ano($s['premiered'] ?? null), $canal)];
-    }
-    return $out;
-  }
-  private static function series(string $q): array { return self::tvmaze($q, false); }
-  private static function doramas(string $q): array { return self::tvmaze($q, true); }
-
-  private static function anilist(string $q, string $tipo): array {
-    $gql = 'query($s:String,$t:MediaType){Page(perPage:20){media(search:$s,type:$t,isAdult:false,sort:SEARCH_MATCH){title{romaji english} startDate{year} format}}}';
-    $d = self::http('https://graphql.anilist.co', ['query' => $gql, 'variables' => ['s' => $q, 't' => $tipo]]);
-    $out = [];
-    foreach ($d['data']['Page']['media'] ?? [] as $m) {
-      $nome = $m['title']['english'] ?: $m['title']['romaji'];
-      // Ignora temporadas/partes extras para listar só a obra principal
-      if (preg_match('/(season|part|cour)\s*\d|\d+(st|nd|rd|th)\s+season|temporada/i', $nome . ' ' . $m['title']['romaji'])) continue;
-      $out[] = ['nome' => $nome, 'detalhe' => self::juntar((string)($m['startDate']['year'] ?? ''), $m['format'] ?? '')];
-    }
-    return $out;
-  }
-  private static function anime(string $q): array { return self::anilist($q, 'ANIME'); }
-  private static function manga(string $q): array { return self::anilist($q, 'MANGA'); }
-
-  private static function games(string $q): array {
-    $d = self::http('https://store.steampowered.com/api/storesearch/?' . http_build_query(['term' => $q, 'l' => 'portuguese', 'cc' => 'BR']));
-    $jogos = array_filter($d['items'] ?? [], fn($g) => !preg_match('/soundtrack|\bOST\b|\bDLC\b|demo$|artbook|season pass|expansion pack/i', $g['name']));
-    return array_map(fn($g) => ['nome' => $g['name'], 'detalhe' => 'Steam'], $jogos);
-  }
-  private static function livros(string $q): array {
-    $d = self::http('https://openlibrary.org/search.json?' . http_build_query(['q' => $q, 'limit' => 15, 'fields' => 'title,author_name,first_publish_year']));
-    return array_map(fn($b) => ['nome' => $b['title'], 'detalhe' => self::juntar($b['author_name'][0] ?? '', (string)($b['first_publish_year'] ?? ''))], $d['docs'] ?? []);
+    $resp = curl_exec($ch);
+    curl_close($ch);
+    if (!$resp) throw new Exception("Falha ao acessar $url");
+    return json_decode($resp, true) ?: [];
   }
 }
