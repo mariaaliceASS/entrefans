@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { api } from '../api'
 import { CardUsuario } from '../components/Cards'
 
@@ -7,6 +8,7 @@ export default function Explorar() {
   const [f, setF] = useState({ q: '', interesse: '', raio_km: '' })
   const [lista, setLista] = useState(null)
   const [erro, setErro] = useState('')
+  const sucesso = useLocation().state?.sucesso // mensagem enviada pelo Meu perfil ao finalizar o cadastro
 
   const buscar = async (e) => {
     e?.preventDefault()
@@ -17,6 +19,7 @@ export default function Explorar() {
 
   return (
     <>
+      {sucesso && <p className="card border-ciano font-semibold text-ciano">✔ {sucesso}</p>}
       <h1 className="titulo">Explorar fãs</h1>
       <p className="text-sm text-suave">Sem filtros, mostra quem tem interesses em comum com você, por afinidade e proximidade.</p>
       <form onSubmit={buscar} className="card grid gap-2 sm:grid-cols-4">

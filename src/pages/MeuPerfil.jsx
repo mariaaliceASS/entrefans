@@ -54,6 +54,14 @@ export default function MeuPerfil() {
     try { setP({ ...p, bio: (await api.post('/ia/bio', { descricao: p.bio })).bio }); setIa('') } catch (e) { setIa(e.message) }
   }
 
+  // Primeiro acesso: leva ao Explorar com mensagem de sucesso. Edições depois: fica aqui e avisa que salvou.
+  const concluir = async () => {
+    if (!await salvar(true)) return
+    if (etapa === 2) return navegar('/', { state: { sucesso: 'Cadastro concluído! Bem-vindo(a) ao EntreFans 🎉 Veja abaixo fãs com interesses em comum.' } })
+    setEditando(false)
+    setMsg('Perfil salvo!')
+  }
+
   const sair = async () => { await logout(); navegar('/login') }
 
   const seletor = (
@@ -113,7 +121,7 @@ export default function MeuPerfil() {
       {msg && <p className="ok">{msg}</p>}
       <div className="flex flex-wrap gap-3">
         {etapa === 2 && <button onClick={() => setEtapa(1)} className="btn-secundario">◂ Voltar aos interesses</button>}
-        <button onClick={async () => { if (await salvar(true)) { setEtapa('completo'); setEditando(false); setMsg('Perfil salvo!') } }} className="btn-primario">Salvar perfil</button>
+        <button onClick={concluir} className="btn-primario">{etapa === 2 ? 'Finalizar cadastro' : 'Salvar perfil'}</button>
         <button onClick={sair} className="btn-secundario">Sair da conta</button>
       </div>
     </>
