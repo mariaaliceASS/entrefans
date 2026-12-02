@@ -10,18 +10,19 @@ export function Avatar({ nome, foto, tamanho = 48 }) {
     : <div style={estilo} className="flex shrink-0 items-center justify-center border-2 border-roxo bg-roxo-escuro font-bold">{nome[0]}</div>
 }
 
-/** Botão Seguir / Seguindo (AJAX: POST ou DELETE /seguir/{id}). */
-export function BotaoSeguir({ id, seguindo }) {
+/** Botão Seguir / Seguindo (AJAX: POST ou DELETE /seguir/{id}). aoMudar: avisa a tela para atualizar listas. */
+export function BotaoSeguir({ id, seguindo, aoMudar }) {
   const [sigo, setSigo] = useState(seguindo)
   const alternar = async () => {
     const r = sigo ? await api.del(`/seguir/${id}`) : await api.post(`/seguir/${id}`)
     setSigo(r.seguindo)
+    aoMudar?.()
   }
   return <button onClick={alternar} className={sigo ? 'btn-secundario' : 'btn-primario'}>{sigo ? 'Seguindo' : 'Seguir'}</button>
 }
 
 /** Card de um fã: foto, cidade, faixa de distância, afinidade e interesses em comum. */
-export function CardUsuario({ u }) {
+export function CardUsuario({ u, aoMudar }) {
   return (
     <article className="card space-y-3">
       <div className="flex items-start gap-3">
@@ -34,7 +35,7 @@ export function CardUsuario({ u }) {
         <span className="selo border-rosa text-rosa">{u.afinidade}% afinidade</span>
       </div>
       {u.em_comum.length > 0 && <div className="flex flex-wrap gap-1">{u.em_comum.map(n => <span key={n} className="tag">{n}</span>)}</div>}
-      <div className="flex gap-2"><Link to={`/u/${u.id}`} className="btn-secundario">Ver perfil</Link><BotaoSeguir id={u.id} seguindo={u.seguindo} /></div>
+      <div className="flex gap-2"><Link to={`/u/${u.id}`} className="btn-secundario">Ver perfil</Link><BotaoSeguir id={u.id} seguindo={u.seguindo} aoMudar={aoMudar} /></div>
     </article>
   )
 }
